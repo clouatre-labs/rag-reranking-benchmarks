@@ -5,7 +5,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19056880.svg)](https://doi.org/10.5281/zenodo.19056880)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11+-blue)](https://python.org)
-[![Measurements](https://img.shields.io/badge/measurements-480-green)](data/raw_timings.csv)
+[![Measurements](https://img.shields.io/badge/measurements-480-green)](https://github.com/clouatre-labs/rag-reranking-benchmarks/blob/v1.0.1/data/raw_timings.csv)
 
 Cross-encoder reranking is widely adopted in retrieve-rerank-generate pipelines to improve context relevance before generation, yet its latency impact on end-to-end query time remains undercharacterized in production-scale settings. We present a controlled latency measurement study of a hybrid sparse-dense retrieval pipeline with reciprocal rank fusion (RRF) and cross-encoder reranking (FlashRank 0.2.10 default model, CPU-only) over a corpus of 20,679 chunks drawn from 7,432 pages of technical documentation. Across 480 timed queries spanning four LLM families (Claude Haiku 4.5, Mistral Devstral 22B, Llama 3.3 70B, Qwen 2.5 Coder 32B) and two inference providers (Amazon Bedrock, OpenRouter), we find that reranking adds a mean overhead of 31.3 ms against a total end-to-end query latency of approximately 10,000 ms (0.3%). One-way ANOVA (p=0.34, eta-squared=0.037) and Kruskal-Wallis (p=0.78) both confirm that LLM family choice explains less than 4% of overhead variance and that the overhead is not statistically significant. These results indicate that lightweight CPU-bound cross-encoder reranking imposes negligible latency cost in LLM-dominated pipelines, supporting its adoption without dedicated hardware in latency-sensitive deployments.
 
@@ -194,8 +194,6 @@ rag-reranking-benchmarks/
 ├── LICENSE                            # Apache-2.0
 ├── benchmark_retrieval.py             # Reproducible benchmark template
 ├── results_summary.json               # Aggregate timing data
-├── data/
-│   └── raw_timings.csv                # 480 anonymized measurements
 ├── scripts/
 │   └── stats_analysis.py              # ANOVA, 95% CI, cross-model comparison
 └── query-category-eval/
@@ -216,8 +214,12 @@ rag-reranking-benchmarks/
 git clone https://github.com/clouatre-labs/rag-reranking-benchmarks
 cd rag-reranking-benchmarks
 
+# Download the 480 raw measurements (kept in the v1.0.1 release tag)
+curl -fsSL --create-dirs -o data/raw_timings.csv \
+  https://raw.githubusercontent.com/clouatre-labs/rag-reranking-benchmarks/v1.0.1/data/raw_timings.csv
+
 # Run statistical analysis on existing data
-python scripts/stats_analysis.py
+uv run --with scipy python scripts/stats_analysis.py
 
 # Adapt the benchmark template for your own RAG system
 # (see inline comments in benchmark_retrieval.py)
@@ -236,7 +238,7 @@ The benchmark script is a template. To benchmark your own RAG pipeline, customiz
 3. **`TEST_QUERIES`** - Define domain-specific test queries (aim for 20+ covering different categories)
 4. **`retrieve()`** - Implement the actual retrieval call with your pipeline
 
-The statistical analysis script works on any CSV with the same column schema as `data/raw_timings.csv`.
+The statistical analysis script works on any CSV with the same column schema as [`raw_timings.csv`](https://github.com/clouatre-labs/rag-reranking-benchmarks/blob/v1.0.1/data/raw_timings.csv), saved at `data/raw_timings.csv`.
 
 ---
 
