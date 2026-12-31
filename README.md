@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/python-3.11+-blue)](https://python.org)
 [![Measurements](https://img.shields.io/badge/measurements-480-green)](data/raw_timings.csv)
 
-Cross-encoder reranking is widely adopted in retrieve-rerank-generate pipelines to improve context relevance before generation, yet its latency impact on end-to-end query time remains undercharacterized in production-scale settings. We present a controlled latency measurement study of a hybrid sparse-dense retrieval pipeline with reciprocal rank fusion (RRF) and cross-encoder reranking (FlashRank ms-marco-MiniLM-L-12-v2, CPU-only) over a corpus of 20,679 chunks drawn from 7,432 pages of technical documentation. Across 480 timed queries spanning four LLM families (Claude Haiku 4.5, Mistral Devstral 22B, Llama 3.3 70B, Qwen 2.5 Coder 32B) and two inference providers (Amazon Bedrock, OpenRouter), we find that reranking adds a mean overhead of 31.3 ms against a total end-to-end query latency of approximately 10,000 ms (0.3%). One-way ANOVA (p=0.34, eta-squared=0.037) and Kruskal-Wallis (p=0.78) both confirm that LLM family choice explains less than 4% of overhead variance and that the overhead is not statistically significant. These results indicate that lightweight CPU-bound cross-encoder reranking imposes negligible latency cost in LLM-dominated pipelines, supporting its adoption without dedicated hardware in latency-sensitive deployments.
+Cross-encoder reranking is widely adopted in retrieve-rerank-generate pipelines to improve context relevance before generation, yet its latency impact on end-to-end query time remains undercharacterized in production-scale settings. We present a controlled latency measurement study of a hybrid sparse-dense retrieval pipeline with reciprocal rank fusion (RRF) and cross-encoder reranking (FlashRank 0.2.10 default model, CPU-only) over a corpus of 20,679 chunks drawn from 7,432 pages of technical documentation. Across 480 timed queries spanning four LLM families (Claude Haiku 4.5, Mistral Devstral 22B, Llama 3.3 70B, Qwen 2.5 Coder 32B) and two inference providers (Amazon Bedrock, OpenRouter), we find that reranking adds a mean overhead of 31.3 ms against a total end-to-end query latency of approximately 10,000 ms (0.3%). One-way ANOVA (p=0.34, eta-squared=0.037) and Kruskal-Wallis (p=0.78) both confirm that LLM family choice explains less than 4% of overhead variance and that the overhead is not statistically significant. These results indicate that lightweight CPU-bound cross-encoder reranking imposes negligible latency cost in LLM-dominated pipelines, supporting its adoption without dedicated hardware in latency-sensitive deployments.
 
 Supplementary materials for [Making Legacy Knowledge Searchable with RAG](https://clouatre.ca/posts/rag-legacy-systems/).
 
@@ -82,7 +82,7 @@ graph LR
 ```text
 Corpus:      7,432 pages / 20,679 chunks (Oracle Essbase 11.1.x documentation)
 Retrieval:   Hybrid (BM25 + vector search, RRF fusion)
-Reranker:    FlashRank ms-marco-MiniLM-L-12-v2 (~4MB, CPU-only)
+Reranker:    FlashRank 0.2.10 default, ms-marco-TinyBERT-L-2-v2 (~4MB, CPU-only; see METHODOLOGY.md, Limitations)
 Pipeline:    16 candidates retrieved, reranked to top 8
 Hardware:    MacBook Pro M-series (CPU only, no GPU)
 Measurements: 480 total (120 single-model + 360 multi-model)

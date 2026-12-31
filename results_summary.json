@@ -13,7 +13,7 @@
       "retrieval": "Hybrid (BM25 + vector with RRF)",
       "candidates": 16,
       "final_results": 8,
-      "reranker": "FlashRank ms-marco-MiniLM-L-12-v2"
+      "reranker": "FlashRank 0.2.10 default (ms-marco-TinyBERT-L-2-v2; see METHODOLOGY.md, Limitations)"
     },
     "measurements": {
       "num_queries": 20,
@@ -97,6 +97,6 @@
     "Overhead is model-agnostic: 4.6ms std dev across 3 LLM families",
     "Cross-provider consistent: 4.1ms difference between Amazon Bedrock and OpenRouter",
     "CPU-only inference sufficient (no GPU required)",
-    "FlashRank ms-marco-MiniLM-L-12-v2 outperforms industry benchmarks (31ms vs 50-100ms typical)"
+    "FlashRank overhead is below commonly reported figures (31ms vs 50-100ms typical)"
   ]
 }
