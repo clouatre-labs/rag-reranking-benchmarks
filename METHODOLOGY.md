@@ -246,13 +246,17 @@ Combined 32 scored queries with 8 ground truth validations (25% validation rate)
 
 | File | Description |
 |------|-------------|
-| `data/raw_timings.csv` | Anonymized raw timing data (480 measurements) |
+| [`data/raw_timings.csv`](https://github.com/clouatre-labs/rag-reranking-benchmarks/blob/v1.0.1/data/raw_timings.csv) | Anonymized raw timing data (480 measurements), kept in the v1.0.1 release tag |
 | `scripts/stats_analysis.py` | Statistical analysis script (ANOVA, 95% CI) |
 | `benchmark_retrieval.py` | Benchmark runner implementation |
 
 ### Reproducing the Analysis
 
 ```bash
+# Download the raw measurements
+curl -fsSL --create-dirs -o data/raw_timings.csv \
+  https://raw.githubusercontent.com/clouatre-labs/rag-reranking-benchmarks/v1.0.1/data/raw_timings.csv
+
 # Install dependencies with uv
 uv run --with scipy python scripts/stats_analysis.py
 ```

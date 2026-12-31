@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Statistical analysis of RAG reranking benchmark data.
 
-Reads raw_timings.csv and calculates:
+Reads data/raw_timings.csv (download step in README.md, Reproducing) and calculates:
 - ANOVA for cross-model variance
 - 95% confidence intervals per model
 - Mean overhead with standard error
