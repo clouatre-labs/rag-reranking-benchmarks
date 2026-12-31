@@ -69,7 +69,7 @@ Query -> BM25 (top 16) + Vector (top 16) -> RRF Fusion -> Rerank (top 8) -> LLM
 | Component | Model | Size |
 |-----------|-------|------|
 | Embeddings | sentence-transformers/all-MiniLM-L6-v2 | 22M params |
-| Reranking | ms-marco-MiniLM-L-12-v2 | ~4MB |
+| Reranking | ms-marco-TinyBERT-L-2-v2 (FlashRank default; see [Limitations](#limitations)) | ~4MB |
 
 CPU-only inference via FlashRank (Python).
 
@@ -193,6 +193,7 @@ Lower overhead likely due to: small candidate set (16 vs 50-100), CPU-optimized 
 - **Domain specificity:** Enterprise software documentation only. Results may vary for conversational queries, multi-hop reasoning, or non-technical domains.
 - **Hardware:** CPU-only. GPU would reduce overhead further.
 - **Provider variability:** OpenRouter free tier may introduce rate limiting. Mitigated by averaging.
+- **Reranker model identity:** The model name was not logged with the timings. Earlier versions of this repository named `ms-marco-MiniLM-L-12-v2`; the published code calls `Ranker()` without a model name, which loads `ms-marco-TinyBERT-L-2-v2` in every FlashRank release from 0.1.1 to 0.2.10, and the recorded ~4MB size matches that model (3.4 MB download, against 22.7 MB for MiniLM). Latency does not settle it: a December 2026 check on an Apple M5 Pro, with 16 synthetic 1,000-character passages, gave medians of 4 ms (TinyBERT) and 72 ms (MiniLM), on either side of the 31 ms reported here. The timings are unchanged.
 
 ---
 
