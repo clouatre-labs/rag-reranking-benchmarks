@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/python-3.11+-blue)](https://python.org)
 [![Measurements](https://img.shields.io/badge/measurements-480-green)](https://github.com/clouatre-labs/rag-reranking-benchmarks/blob/v1.0.1/data/raw_timings.csv)
 
-Cross-encoder reranking is widely adopted in retrieve-rerank-generate pipelines to improve context relevance before generation, yet its latency impact on end-to-end query time remains undercharacterized in production-scale settings. We present a controlled latency measurement study of a hybrid sparse-dense retrieval pipeline with reciprocal rank fusion (RRF) and cross-encoder reranking (FlashRank 0.2.10 default model, CPU-only) over a corpus of 20,679 chunks drawn from 7,432 pages of technical documentation. Across 480 timed queries spanning four LLM families (Claude Haiku 4.5, Mistral Devstral 22B, Llama 3.3 70B, Qwen 2.5 Coder 32B) and two inference providers (Amazon Bedrock, OpenRouter), we find that reranking adds a mean overhead of 31.3 ms against a total end-to-end query latency of approximately 10,000 ms (0.3%). One-way ANOVA (p=0.34, eta-squared=0.037) and Kruskal-Wallis (p=0.78) both confirm that LLM family choice explains less than 4% of overhead variance and that the overhead is not statistically significant. These results indicate that lightweight CPU-bound cross-encoder reranking imposes negligible latency cost in LLM-dominated pipelines, supporting its adoption without dedicated hardware in latency-sensitive deployments.
+Cross-encoder reranking is widely adopted in retrieve-rerank-generate pipelines to improve context relevance before generation, yet its latency impact on end-to-end query time remains undercharacterized in production-scale settings. We present a controlled latency measurement study of a hybrid sparse-dense retrieval pipeline with reciprocal rank fusion (RRF) and cross-encoder reranking (FlashRank 0.2.10 default model, CPU-only) over a corpus of 20,679 chunks drawn from 7,432 pages of technical documentation. Across 480 timed queries spanning four LLM families (Claude Haiku 4.5, Mistral Devstral 22B, Llama 3.3 70B, Qwen 2.5 Coder 32B) and two inference providers (Amazon Bedrock, OpenRouter), we find that reranking adds a mean overhead of 31.3 ms with Claude Haiku 4.5 on Amazon Bedrock (120 queries) and 27.2 ms across the three OpenRouter models (360 queries), against a total end-to-end query latency of approximately 10,000 ms (0.3%). One-way ANOVA (p=0.34, eta-squared=0.037) and Kruskal-Wallis (p=0.78) over the three OpenRouter models find no statistically significant difference in overhead between LLM families, which explain less than 4% of its variance. These results indicate that lightweight CPU-bound cross-encoder reranking imposes negligible latency cost in LLM-dominated pipelines, supporting its adoption without dedicated hardware in latency-sensitive deployments.
 
 Supplementary materials for [Making Legacy Knowledge Searchable with RAG](https://clouatre.ca/posts/rag-legacy-systems/).
 
@@ -44,12 +44,12 @@ See [METHODOLOGY.md](METHODOLOGY.md) for measurement approach and statistical me
 
 | Model | Size | Provider | Reranking Overhead |
 |-------|------|----------|-------------------|
-| Claude Haiku 4.5 | - | Amazon Bedrock | baseline |
+| Claude Haiku 4.5 | - | Amazon Bedrock | +31.3ms |
 | Mistral Devstral | 22B | OpenRouter | +32.5ms |
 | Llama 3.3 | 70B | OpenRouter | +24.1ms |
 | Qwen 2.5 Coder | 32B | OpenRouter | +25.1ms |
 
-ANOVA p=0.34, eta-squared=0.037: model choice explains 3.7% of overhead variance. Kruskal-Wallis confirms (p=0.78). Cross-provider delta (Bedrock vs OpenRouter): 4.1ms. See [METHODOLOGY.md](METHODOLOGY.md#statistical-analysis) for assumption checks.
+ANOVA over the three OpenRouter models, p=0.34, eta-squared=0.037: model choice explains 3.7% of overhead variance. Kruskal-Wallis confirms (p=0.78). Cross-provider delta (Bedrock vs OpenRouter): 4.1ms. See [METHODOLOGY.md](METHODOLOGY.md#statistical-analysis) for assumption checks.
 
 ### Query Category Accuracy
 
@@ -176,10 +176,11 @@ def calculate_overhead_per_query(data: list[dict]) -> dict[tuple[str, str], floa
             overheads[(model, query_id)] = mean(with_rr) - mean(without_rr)
     return overheads
 
-# One-way ANOVA: p=0.34, no significant difference across models
+# One-way ANOVA over the OpenRouter models: p=0.34, no significant difference
 per_model = defaultdict(list)
 for (model, _), overhead in overheads.items():
-    per_model[model].append(overhead)
+    if model != "claude-haiku-4.5":
+        per_model[model].append(overhead)
 f_stat, p_value = f_oneway(*per_model.values())
 ```
 

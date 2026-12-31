@@ -45,6 +45,9 @@ def calculate_overhead_per_query(data: list[dict]) -> dict[tuple[str, str], floa
     # Group by (model, query_id, condition)
     grouped: dict[tuple[str, str, str], list[float]] = defaultdict(list)
     for row in data:
+        # Haiku runs 1-3 hold min, average and max, not single runs (METHODOLOGY.md, Limitations)
+        if row["model"] == "claude-haiku-4.5" and row["run"] != 2:
+            continue
         key = (row["model"], row["query_id"], row["condition"])
         grouped[key].append(row["latency_ms"])
 

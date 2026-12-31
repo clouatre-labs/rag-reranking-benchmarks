@@ -2,7 +2,7 @@
 
 ## Abstract
 
-We measured reranking overhead in a production RAG system across 4 LLM families and 2 providers. Mean overhead: 27.2ms (+/-4.6ms), representing 0.3% of total query time. No statistically significant difference across models (ANOVA p=0.34).
+We measured reranking overhead in a production RAG system across 4 LLM families and 2 providers. Mean overhead: 31.3ms with Claude Haiku 4.5 on Amazon Bedrock and 27.2ms (+/-4.6ms) across the three OpenRouter models, about 0.3% of total query time. No statistically significant difference across the OpenRouter models (ANOVA p=0.34).
 
 ## Methods
 
@@ -193,6 +193,7 @@ Lower overhead likely due to: small candidate set (16 vs 50-100), CPU-optimized 
 - **Domain specificity:** Enterprise software documentation only. Results may vary for conversational queries, multi-hop reasoning, or non-technical domains.
 - **Hardware:** CPU-only. GPU would reduce overhead further.
 - **Provider variability:** OpenRouter free tier may introduce rate limiting. Mitigated by averaging.
+- **Claude Haiku 4.5 raw rows:** Only the minimum, average and maximum of each three-run set were saved for this model, and `raw_timings.csv` lists them, in that order, as runs 1 to 3. `scripts/stats_analysis.py` therefore uses only the average (run 2) for this model and prints 31.2ms; the reported 31.3ms is the difference of the rounded means. The OpenRouter rows are the individual runs.
 - **Reranker model identity:** The model name was not logged with the timings. Earlier versions of this repository named `ms-marco-MiniLM-L-12-v2`; the published code calls `Ranker()` without a model name, which loads `ms-marco-TinyBERT-L-2-v2` in every FlashRank release from 0.1.1 to 0.2.10, and the recorded ~4MB size matches that model (3.4 MB download, against 22.7 MB for MiniLM). Latency does not settle it: a December 2026 check on an Apple M5 Pro, with 16 synthetic 1,000-character passages, gave medians of 4 ms (TinyBERT) and 72 ms (MiniLM), on either side of the 31 ms reported here. The timings are unchanged.
 
 ---
